@@ -152,10 +152,105 @@ document.addEventListener('DOMContentLoaded', function() {
                     alert('Elemento eliminado exitosamente');
                 }
             } else {
-                alert(`Función de edición para "${productName}" (implementar según necesidades)`);
+                // Abrir modal de edición
+                openEditModal(row);
             }
         });
     });
+
+    // Funcionalidad del modal de edición
+    const editModal = document.getElementById('edit-product-modal');
+    const closeEditModal = document.getElementById('close-edit-modal');
+    const cancelEdit = document.getElementById('cancel-edit');
+    const editForm = document.getElementById('edit-product-form');
+    let currentEditRow = null;
+
+    function openEditModal(row) {
+        currentEditRow = row;
+        
+        // Obtener datos de la fila
+        const cells = row.querySelectorAll('td');
+        const nombre = cells[0].textContent;
+        const categoria = cells[1].textContent;
+        const descripcion = cells[2].textContent;
+        const precio = cells[3].textContent.replace('$', '');
+        const stock = cells[4].querySelector('.stock-badge').textContent;
+        
+        // Llenar el formulario
+        document.getElementById('edit-nombre').value = nombre;
+        document.getElementById('edit-categoria').value = categoria;
+        document.getElementById('edit-descripcion').value = descripcion;
+        document.getElementById('edit-precio').value = precio;
+        document.getElementById('edit-stock').value = stock;
+        
+        // Mostrar modal
+        editModal.style.display = 'block';
+    }
+
+    function closeEditModalFunc() {
+        editModal.style.display = 'none';
+        currentEditRow = null;
+        editForm.reset();
+    }
+
+    // Event listeners para cerrar modal
+    if (closeEditModal) {
+        closeEditModal.addEventListener('click', closeEditModalFunc);
+    }
+
+    if (cancelEdit) {
+        cancelEdit.addEventListener('click', closeEditModalFunc);
+    }
+
+    // Cerrar modal al hacer clic fuera
+    if (editModal) {
+        editModal.addEventListener('click', function(e) {
+            if (e.target === editModal) {
+                closeEditModalFunc();
+            }
+        });
+    }
+
+    // Manejar envío del formulario de edición
+    if (editForm) {
+        editForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentEditRow) return;
+            
+            // Obtener valores del formulario
+            const formData = new FormData(editForm);
+            const nombre = formData.get('nombre');
+            const categoria = formData.get('categoria');
+            const descripcion = formData.get('descripcion');
+            const precio = parseFloat(formData.get('precio'));
+            const stock = parseInt(formData.get('stock'));
+            
+            // Actualizar la fila en la tabla
+            const cells = currentEditRow.querySelectorAll('td');
+            cells[0].textContent = nombre;
+            cells[1].textContent = categoria;
+            cells[2].textContent = descripcion;
+            cells[3].textContent = `$${precio.toFixed(2)}`;
+            
+            // Actualizar badge de stock con color
+            const stockBadge = cells[4].querySelector('.stock-badge');
+            stockBadge.textContent = stock;
+            stockBadge.className = 'stock-badge';
+            
+            if (stock === 0) {
+                stockBadge.classList.add('empty');
+            } else if (stock <= 2) {
+                stockBadge.classList.add('low');
+            } else {
+                stockBadge.classList.add('good');
+            }
+            
+            // Cerrar modal y mostrar confirmación
+            closeEditModalFunc();
+            alert('Producto actualizado exitosamente');
+        });
+    }
 
     // Funcionalidad para búsqueda
     const searchInput = document.querySelector('.search-box input');
